@@ -52,15 +52,19 @@
   input[type=email],input[type=text],textarea{width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:13px 14px;font:inherit}
   input:focus,textarea:focus{outline:none;border-color:var(--accent)}
   textarea{min-height:70px;resize:vertical}
-  .check{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink);font-size:15px}
-  .check input{width:18px;height:18px;accent-color:var(--accent)}
+  .later{margin-top:26px;padding-top:6px;border-top:1px solid var(--border)}
+  .later label{text-align:center;font-size:14px;margin-top:18px}
+  .later-row{display:flex;gap:10px;margin-top:10px}
+  .later-row input{flex:1;min-width:0}
+  .later-row .btn{padding:12px 18px;font-size:15px;white-space:nowrap;background:var(--raised);border:1px solid var(--border)}
+  .later-row .btn:hover{background:var(--tint)}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .err{color:#F0857D;font-size:14px;margin-top:12px;min-height:18px}
   .ok{background:var(--tint);border:1px solid var(--border);border-radius:16px;padding:28px 22px;text-align:center}
   .ok h3{font-size:22px;color:var(--green);margin-bottom:8px}
   .ok p{color:var(--muted)}
 
-  /* install steps (shown after signup, or directly at #install) */
+  /* install steps */
   .steps{list-style:none;margin-top:22px;text-align:left;display:grid;gap:14px}
   .step{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 18px 18px 64px;position:relative}
   .step .n{position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--tint);border:1px solid var(--accent);color:var(--accent-bright);font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -75,6 +79,7 @@
     .hero{padding:52px 0 36px}
     .grid{grid-template-columns:1fr}
     section{padding:32px 0}
+    .later-row{flex-direction:column}
   }
 </style>
 </head>
@@ -122,21 +127,34 @@
     <div class="wrap join-inner">
       <div class="eyebrow">Be a tester</div>
       <h2 style="margin-bottom:10px">Get early access</h2>
-      <p class="sub" style="margin-bottom:0">It's a free, closed Android beta. Sign up and install right away, no waiting for an email. What you say after real mat time decides what ships.</p>
+      <p class="sub" style="margin-bottom:0">It's a free, closed Android beta. No form, no waiting: three taps and it's on your phone. Use the <b style="color:var(--ink)">same Google account that's on your Android phone</b> for every step.</p>
 
       <span id="install"></span>
-      <div id="formHost">
+      <ol class="steps">
+        <li class="step"><span class="n">1</span><h4>Join the tester group</h4>
+          <p>Tap <b>Join group</b>. This is what unlocks the beta for your account.</p>
+          <a class="btn" id="stepGroup" data-step="group" target="_blank" rel="noopener">Join group</a></li>
+        <li class="step"><span class="n">2</span><h4>Become a tester</h4>
+          <p>Tap <b>Become a tester</b> on Google's page. If it says the app isn't available yet, give Google up to an hour after step 1, then reload.</p>
+          <a class="btn" id="stepOptin" data-step="optin" target="_blank" rel="noopener">Opt in</a></li>
+        <li class="step"><span class="n">3</span><h4>Install from Google Play</h4>
+          <p>Install it like any other app. Not showing? Check that your phone's Play Store uses the same Google account you joined with. Then log your next class, and that's the whole job.</p>
+          <a class="btn" id="stepStore" data-step="store" target="_blank" rel="noopener">Open Play Store</a></li>
+        <li class="step" id="stepChat" hidden><span class="n">4</span><h4>Join the tester chat</h4>
+          <p>Quick check-ins, early fixes, and a direct line to the person building it.</p>
+          <a class="btn" id="chatLink" data-step="chat" target="_blank" rel="noopener">Open WhatsApp</a></li>
+      </ol>
+      <p class="tip">Stuck? Email mushin.triangle@gmail.com and we'll sort it out.</p>
+
+      <div id="formHost" class="later">
         <form id="signup" autocomplete="on">
-          <label for="email">Email *</label>
-          <input id="email" name="email" type="email" required placeholder="you@example.com">
-          <label for="name">Name (optional)</label>
-          <input id="name" name="name" type="text" placeholder="What we'll call you">
-          <label for="note">Your gym, belt, or anything (optional)</label>
-          <textarea id="note" name="note" placeholder="10th Planet blue belt, train 3x/week…"></textarea>
-          <label class="check"><input id="android" type="checkbox" checked> I have an Android phone</label>
+          <label for="email">Not at your phone right now? Leave your email and we'll keep you posted.</label>
+          <div class="later-row">
+            <input id="email" name="email" type="email" required placeholder="you@example.com">
+            <button class="btn" type="submit" id="submit">Keep me posted</button>
+          </div>
           <input class="hp" type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="err" id="err"></div>
-          <button class="btn" type="submit" id="submit" style="width:100%;margin-top:8px">Join the beta</button>
         </form>
       </div>
     </div>
@@ -163,83 +181,66 @@ const PKG = 'com.bjjdiary.app';
 const OPTIN_URL = 'https://play.google.com/apps/testing/' + PKG;
 const STORE_URL = 'https://play.google.com/store/apps/details?id=' + PKG;
 const WHATSAPP_URL = ''; // tester chat invite link. The step is hidden while this is empty.
+// Channel tag from links like /?src=reddit-ad#join, so we can tell which channel brings testers.
+const SRC = (new URLSearchParams(location.search).get('src') || '').slice(0, 40);
 
 const form = document.getElementById('signup');
 const btn = document.getElementById('submit');
 const err = document.getElementById('err');
 const host = document.getElementById('formHost');
 
-function installSteps(){
-  const chat = WHATSAPP_URL ? `
-    <li class="step"><span class="n">4</span><h4>Join the tester chat</h4>
-      <p>Quick check-ins, early fixes, and a direct line to the person building it.</p>
-      <a class="btn" href="${WHATSAPP_URL}" target="_blank" rel="noopener">Open WhatsApp</a></li>` : '';
-  return `
-    <div class="ok" style="padding:22px 18px"><h3>You're in. Three taps to install.</h3>
-      <p>Use the <b style="color:var(--ink)">same Google account that's on your Android phone</b> for every step.</p></div>
-    <ol class="steps">
-      <li class="step"><span class="n">1</span><h4>Join the tester group</h4>
-        <p>Tap <b>Join group</b>. This is what unlocks the beta for your account.</p>
-        <a class="btn" href="${GROUP_URL}" target="_blank" rel="noopener">Join group</a></li>
-      <li class="step"><span class="n">2</span><h4>Become a tester</h4>
-        <p>Tap <b>Become a tester</b> on Google's page. If it says the app isn't available yet, give Google up to an hour after step 1, then reload.</p>
-        <a class="btn" href="${OPTIN_URL}" target="_blank" rel="noopener">Opt in</a></li>
-      <li class="step"><span class="n">3</span><h4>Install from Google Play</h4>
-        <p>Install it like any other app. Not showing? Check that your phone's Play Store uses the same Google account you joined with. Then log your next class, and that's the whole job.</p>
-        <a class="btn" href="${STORE_URL}" target="_blank" rel="noopener">Open Play Store</a></li>${chat}
-    </ol>
-    <p class="tip">Stuck? Email mushin.triangle@gmail.com and we'll sort it out.</p>`;
+document.getElementById('stepGroup').href = GROUP_URL;
+document.getElementById('stepOptin').href = OPTIN_URL;
+document.getElementById('stepStore').href = STORE_URL;
+if (WHATSAPP_URL) {
+  document.getElementById('chatLink').href = WHATSAPP_URL;
+  document.getElementById('stepChat').hidden = false;
 }
 
-function success(android){
-  try { localStorage.setItem('bjj.tester.v1', android ? 'android' : 'other'); } catch (_) {}
-  if (!android) {
-    host.innerHTML = '<div class="ok"><h3>You\'re on the list.</h3><p>The beta is Android-only for now. We\'ll email you the day iPhone is ready. Thanks for helping shape it.</p></div>';
-    return;
-  }
-  host.innerHTML = installSteps();
+// Anonymous tap counts per step and channel (no email, no id), so an ad can be judged
+// without a sign-up form. keepalive lets the request finish while the new tab opens.
+// Fails silently: a missing table or a backend outage must never block an install.
+document.querySelectorAll('.steps a[data-step]').forEach((a) => a.addEventListener('click', () => {
+  try {
+    fetch(`${URL_BASE}/rest/v1/join_clicks`, {
+      method: 'POST', keepalive: true,
+      headers: { ...HDRS, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ step: a.dataset.step, src: SRC || null, ua: navigator.userAgent.slice(0, 300) })
+    }).catch(() => {});
+  } catch (_) {}
+}));
+
+// Links and QR codes pointing at #install: the screenshots above load after the browser's
+// own hash jump and push the steps down, so jump again once they're in.
+if (location.hash === '#install') addEventListener('load', () =>
+  document.getElementById('install').scrollIntoView({ behavior: 'instant' }));
+
+function thanks(){
+  host.innerHTML = '<div class="ok"><h3>Got it.</h3><p>We\'ll email you when there\'s news. No need to wait though: the three steps above work right now.</p></div>';
 }
 
-// Returning testers, and QR codes/links pointing at #install, skip straight to the steps.
-(function(){
-  let seen = null;
-  try { seen = localStorage.getItem('bjj.tester.v1'); } catch (_) {}
-  if (location.hash === '#install' || seen === 'android') host.innerHTML = installSteps();
-  // The screenshots above load after the browser's own hash jump and push the steps
-  // down, so jump again once they're in.
-  if (location.hash === '#install') addEventListener('load', () =>
-    document.getElementById('install').scrollIntoView({ behavior: 'instant' }));
-})();
-
+// Optional email, for anyone who isn't at their phone. Never a gate.
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   err.textContent = '';
-  // Honeypot: bots fill the hidden field — pretend success, store nothing.
-  const android = document.getElementById('android').checked;
-  if (document.getElementById('website').value) { success(android); return; }
+  // Honeypot: bots fill the hidden field. Pretend success, store nothing.
+  if (document.getElementById('website').value) { thanks(); return; }
   const email = document.getElementById('email').value.trim();
   if (!email) { err.textContent = 'Email is required.'; return; }
-  btn.disabled = true; btn.textContent = 'Joining…';
+  btn.disabled = true; btn.textContent = 'Saving…';
   try {
     const r = await fetch(`${URL_BASE}/rest/v1/tester_signups`, {
       method: 'POST',
       headers: { ...HDRS, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({
-        email,
-        name: document.getElementById('name').value.trim() || null,
-        android,
-        note: document.getElementById('note').value.trim() || null,
-        // Channel tag from links like /?src=reddit-ad#join, so we can tell which channel brings testers.
-        ua: (new URLSearchParams(location.search).get('src') ? 'src=' + new URLSearchParams(location.search).get('src').slice(0, 40) + ' | ' : '') + navigator.userAgent
-      })
+      // android stays null: the form no longer asks, so don't claim either way.
+      body: JSON.stringify({ email, android: null, ua: (SRC ? 'src=' + SRC + ' | ' : '') + navigator.userAgent })
     });
     if (!r.ok) throw new Error(await r.text());
-    success(android);
+    thanks();
   } catch (e2) {
-    // Never let a backend problem block an install. The email is lost, but the tester isn't.
-    // (Dec 2026: the Supabase project disappeared and every signup since Aug hit this branch.)
     console.warn('signup save failed', e2);
-    success(android);
+    btn.disabled = false; btn.textContent = 'Keep me posted';
+    err.textContent = 'That didn\'t save. Try again, or email mushin.triangle@gmail.com.';
   }
 });
 </script>
