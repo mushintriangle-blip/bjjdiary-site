@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BJJ Diary — your no-gi game, mapped</title>
+<meta name="description" content="A no-gi jiu-jitsu training journal. Log your classes, map your whole game, and keep your notes forever. Join the Android beta.">
+<meta property="og:title" content="BJJ Diary — your no-gi game, mapped">
+<meta property="og:description" content="Log your classes, map your whole game, keep your notes forever. Join the Android beta.">
+<meta property="og:image" content="assets/map.png">
+<style>
+  :root{
+    --paper:#0F1216; --surface:#1B1F26; --raised:#242A33; --ink:#ECEEF2;
+    --muted:#99A0AB; --border:#2A2F38; --accent:#5B79E8; --accent-bright:#8AA0E8;
+    --tint:#1E2740; --green:#86C56A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-bright);text-decoration:none}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;border:0;border-radius:12px;padding:14px 26px;font-size:16px;cursor:pointer;transition:transform .08s ease,background .15s ease}
+  .btn:hover{background:var(--accent-bright);transform:translateY(-1px)}
+  .btn:disabled{opacity:.55;cursor:default;transform:none}
+
+  /* hero */
+  .hero{text-align:center;padding:72px 0 48px}
+  .hero .icon{width:76px;height:76px;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .kicker{display:inline-block;margin-top:22px;font-size:13px;letter-spacing:.4px;color:var(--accent-bright);background:var(--tint);border:1px solid var(--border);border-radius:999px;padding:6px 14px}
+  h1{font-size:clamp(34px,7vw,58px);line-height:1.05;font-weight:800;margin:18px 0 14px;letter-spacing:-.02em}
+  .sub{font-size:clamp(17px,2.4vw,20px);color:var(--muted);max-width:620px;margin:0 auto 28px}
+  .cta-row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .cta-note{color:var(--muted);font-size:14px}
+
+  /* features */
+  section{padding:44px 0}
+  .eyebrow{text-align:center;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--accent-bright);margin-bottom:8px}
+  h2{text-align:center;font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.01em;margin-bottom:36px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .card .shot{background:var(--raised);display:flex;justify-content:center;padding:20px 20px 0}
+  .card .shot img{width:100%;max-width:250px;border-radius:14px 14px 0 0;border:1px solid var(--border);border-bottom:0;display:block}
+  .card .body{padding:18px 20px 22px}
+  .card h3{font-size:19px;font-weight:700;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:15px}
+
+  /* signup */
+  .join{background:linear-gradient(180deg,var(--surface),var(--paper));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .join-inner{max-width:520px;margin:0 auto;text-align:center}
+  form{margin-top:24px;text-align:left}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;letter-spacing:.3px}
+  input[type=email],input[type=text],textarea{width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:13px 14px;font:inherit}
+  input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{min-height:70px;resize:vertical}
+  .check{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink);font-size:15px}
+  .check input{width:18px;height:18px;accent-color:var(--accent)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .err{color:#F0857D;font-size:14px;margin-top:12px;min-height:18px}
+  .ok{background:var(--tint);border:1px solid var(--border);border-radius:16px;padding:28px 22px;text-align:center}
+  .ok h3{font-size:22px;color:var(--green);margin-bottom:8px}
+  .ok p{color:var(--muted)}
+
+  /* install steps (shown after signup, or directly at #install) */
+  .steps{list-style:none;margin-top:22px;text-align:left;display:grid;gap:14px}
+  .step{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 18px 18px 64px;position:relative}
+  .step .n{position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--tint);border:1px solid var(--accent);color:var(--accent-bright);font-weight:800;display:flex;align-items:center;justify-content:center}
+  .step h4{font-size:17px;font-weight:700;margin-bottom:4px}
+  .step p{color:var(--muted);font-size:14px;margin-bottom:12px}
+  .step .btn{padding:11px 20px;font-size:15px}
+  .tip{color:var(--muted);font-size:13px;margin-top:16px;text-align:center}
+
+  footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:14px}
+  footer a{margin:0 8px}
+  @media(max-width:640px){
+    .hero{padding:52px 0 36px}
+    .grid{grid-template-columns:1fr}
+    section{padding:32px 0}
+  }
+</style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="wrap">
+      <img class="icon" src="assets/icon.png" alt="BJJ Diary icon">
+      <div class="kicker">Free · Android beta now · iOS soon</div>
+      <h1>Your no-gi game, mapped.</h1>
+      <p class="sub">BJJ Diary is a training journal for no-gi jiu-jitsu. Log your classes in seconds, watch your whole game come together as a map, and keep every note forever.</p>
+      <div class="cta-row">
+        <a class="btn" href="#join">Join the beta →</a>
+        <span class="cta-note">Installed in about a minute</span>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">What you get</div>
+      <h2>Track less. See more.</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="shot"><img src="assets/map.png" alt="The game map"></div>
+          <div class="body"><h3>See your whole game</h3><p>Every position and move as one living map. The lines light up as you train — your jiu-jitsu, drawn.</p></div>
+        </div>
+        <div class="card">
+          <div class="shot"><img src="assets/log.png" alt="Logging a class"></div>
+          <div class="body"><h3>Log a class in seconds</h3><p>Pick the position you worked from, tap what you drilled, jot a note. Done before you leave the mat.</p></div>
+        </div>
+        <div class="card">
+          <div class="shot"><img src="assets/move.png" alt="A move breakdown"></div>
+          <div class="body"><h3>A reference that's yours</h3><p>Clean, checked move breakdowns — with your own notes layered on top, searchable by name or memory.</p></div>
+        </div>
+        <div class="card">
+          <div class="shot"><img src="assets/library.png" alt="Your library"></div>
+          <div class="body"><h3>Never lose your game</h3><p>Your library lives on your phone, and free cloud backup keeps it safe across a new phone or a reinstall.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="join" id="join">
+    <div class="wrap join-inner">
+      <div class="eyebrow">Be a tester</div>
+      <h2 style="margin-bottom:10px">Get early access</h2>
+      <p class="sub" style="margin-bottom:0">It's a free, closed Android beta. Sign up and install right away, no waiting for an email. What you say after real mat time decides what ships.</p>
+
+      <span id="install"></span>
+      <div id="formHost">
+        <form id="signup" autocomplete="on">
+          <label for="email">Email *</label>
+          <input id="email" name="email" type="email" required placeholder="you@example.com">
+          <label for="name">Name (optional)</label>
+          <input id="name" name="name" type="text" placeholder="What we'll call you">
+          <label for="note">Your gym, belt, or anything (optional)</label>
+          <textarea id="note" name="note" placeholder="10th Planet blue belt, train 3x/week…"></textarea>
+          <label class="check"><input id="android" type="checkbox" checked> I have an Android phone</label>
+          <input class="hp" type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="err" id="err"></div>
+          <button class="btn" type="submit" id="submit" style="width:100%;margin-top:8px">Join the beta</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div>BJJ Diary · built by Mushin Labs</div>
+      <div style="margin-top:8px">
+        <a href="privacy.html">Privacy</a>·<a href="feedback.html">Testers: leave feedback</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+const URL_BASE = 'https://hylaycpuzmtmkjgtumgx.supabase.co';
+const KEY = 'sb_publishable_uxJlsN51MM4gTMvJ6j-l0g_xx71WvGZ';
+const HDRS = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+
+// Self-serve closed testing: the Google Group IS the Play tester list. Joining it
+// gives the account access to the opt-in link. No manual adding needed.
+const GROUP_URL = 'https://groups.google.com/g/bjj-diary-testers';
+const PKG = 'com.bjjdiary.app';
+const OPTIN_URL = 'https://play.google.com/apps/testing/' + PKG;
+const STORE_URL = 'https://play.google.com/store/apps/details?id=' + PKG;
+const WHATSAPP_URL = ''; // tester chat invite link. The step is hidden while this is empty.
+
+const form = document.getElementById('signup');
+const btn = document.getElementById('submit');
+const err = document.getElementById('err');
+const host = document.getElementById('formHost');
+
+function installSteps(){
+  const chat = WHATSAPP_URL ? `
+    <li class="step"><span class="n">4</span><h4>Join the tester chat</h4>
+      <p>Quick check-ins, early fixes, and a direct line to the person building it.</p>
+      <a class="btn" href="${WHATSAPP_URL}" target="_blank" rel="noopener">Open WhatsApp</a></li>` : '';
+  return `
+    <div class="ok" style="padding:22px 18px"><h3>You're in. Three taps to install.</h3>
+      <p>Use the <b style="color:var(--ink)">same Google account that's on your Android phone</b> for every step.</p></div>
+    <ol class="steps">
+      <li class="step"><span class="n">1</span><h4>Join the tester group</h4>
+        <p>Tap <b>Join group</b>. This is what unlocks the beta for your account.</p>
+        <a class="btn" href="${GROUP_URL}" target="_blank" rel="noopener">Join group</a></li>
+      <li class="step"><span class="n">2</span><h4>Become a tester</h4>
+        <p>Tap <b>Become a tester</b> on Google's page. If it says the app isn't available yet, give Google up to an hour after step 1, then reload.</p>
+        <a class="btn" href="${OPTIN_URL}" target="_blank" rel="noopener">Opt in</a></li>
+      <li class="step"><span class="n">3</span><h4>Install from Google Play</h4>
+        <p>Install it like any other app. Not showing? Check that your phone's Play Store uses the same Google account you joined with. Then log your next class, and that's the whole job.</p>
+        <a class="btn" href="${STORE_URL}" target="_blank" rel="noopener">Open Play Store</a></li>${chat}
+    </ol>
+    <p class="tip">Stuck? Email mushin.triangle@gmail.com and we'll sort it out.</p>`;
+}
+
+function success(android){
+  try { localStorage.setItem('bjj.tester.v1', android ? 'android' : 'other'); } catch (_) {}
+  if (!android) {
+    host.innerHTML = '<div class="ok"><h3>You\'re on the list.</h3><p>The beta is Android-only for now. We\'ll email you the day iPhone is ready. Thanks for helping shape it.</p></div>';
+    return;
+  }
+  host.innerHTML = installSteps();
+}
+
+// Returning testers, and QR codes/links pointing at #install, skip straight to the steps.
+(function(){
+  let seen = null;
+  try { seen = localStorage.getItem('bjj.tester.v1'); } catch (_) {}
+  if (location.hash === '#install' || seen === 'android') host.innerHTML = installSteps();
+  // The screenshots above load after the browser's own hash jump and push the steps
+  // down, so jump again once they're in.
+  if (location.hash === '#install') addEventListener('load', () =>
+    document.getElementById('install').scrollIntoView({ behavior: 'instant' }));
+})();
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err.textContent = '';
+  // Honeypot: bots fill the hidden field — pretend success, store nothing.
+  const android = document.getElementById('android').checked;
+  if (document.getElementById('website').value) { success(android); return; }
+  const email = document.getElementById('email').value.trim();
+  if (!email) { err.textContent = 'Email is required.'; return; }
+  btn.disabled = true; btn.textContent = 'Joining…';
+  try {
+    const r = await fetch(`${URL_BASE}/rest/v1/tester_signups`, {
+      method: 'POST',
+      headers: { ...HDRS, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        email,
+        name: document.getElementById('name').value.trim() || null,
+        android,
+        note: document.getElementById('note').value.trim() || null,
+        // Channel tag from links like /?src=reddit-ad#join, so we can tell which channel brings testers.
+        ua: (new URLSearchParams(location.search).get('src') ? 'src=' + new URLSearchParams(location.search).get('src').slice(0, 40) + ' | ' : '') + navigator.userAgent
+      })
+    });
+    if (!r.ok) throw new Error(await r.text());
+    success(android);
+  } catch (e2) {
+    // Never let a backend problem block an install. The email is lost, but the tester isn't.
+    // (Dec 2026: the Supabase project disappeared and every signup since Aug hit this branch.)
+    console.warn('signup save failed', e2);
+    success(android);
+  }
+});
+</script>
+</body>
+</html>
